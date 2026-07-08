@@ -1,0 +1,48 @@
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+  }
+  
+  /* Sidebar and routing layouts are defined in Sidebar.css */
+  
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .header {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem;
+    background: #34d399;
+    color: white;
+  }
+  
+  .content-area {
+    flex: 1;
+    padding: 2rem;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Full-bleed pages (Route Optimization map) */
+  .content-area:has(.route-page) {
+    padding: 0;
+    overflow: hidden;
+  }
+  
+  /* Mobile */
+  @media (max-width: 768px) {
+    .sidebar {
+      position: absolute;
+      left: -220px;
+      top: 0;
+      height: 100%;
+    }
+    .sidebar.open {
+      left: 0;
+    }
+  }
+  

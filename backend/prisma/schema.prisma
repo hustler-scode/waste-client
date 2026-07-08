@@ -1,0 +1,420 @@
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ====================== ROLE SYSTEM ======================
+model Role {
+  id          BigInt   @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  isSystem    Boolean  @default(false)
+
+  canManageUsers          Boolean @default(false)
+  canManageRequests       Boolean @default(false)
+  canAssignTasks          Boolean @default(false)
+  canOptimizeRoutes       Boolean @default(false)
+  canViewAllRequests      Boolean @default(false)
+  canViewAnalytics        Boolean @default(false)
+  canManageTrucks         Boolean @default(false)
+  canViewReports          Boolean @default(false)
+  canManageFeedback       Boolean @default(false)
+  canViewIncidents        Boolean @default(false)
+  canSendNotifications    Boolean @default(false)
+  canManageRoles          Boolean @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       UserRole[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  userId      BigInt
+  roleId      BigInt
+  assignedAt  DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+// ====================== USER ======================
+model User {
+  id                BigInt    @id @default(autoincrement())
+  fullName          String
+  email             String    @unique
+  phone             String    @unique
+  passwordHash      String
+  accountType       AccountType
+  languagePref      Language  @default(en)
+  isVerified        Boolean   @default(false)
+  isActive          Boolean   @default(true)
+  lastLogin         DateTime?
+  profileCompleted  Boolean   @default(false)
+  createdBy         BigInt?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  profile           UserProfile?
+  otpTokens         OtpToken[]
+  pickupRequests    PickupRequest[] @relation("UserRequests")
+  assignedTasks     Task[]          @relation("DriverTasks")
+  notifications     Notification[]
+  feedback          Feedback[]
+  incidents         Incident[]      @relation("ReportedIncidents")
+  auditLogs         AuditLog[]      @relation("ActorLogs")
+  createdUsers      User[]          @relation("CreatedBy")
+  approvedRequests  PickupRequest[] @relation("ApprovedBy")
+
+  roles             UserRole[]
+
+  createdByUser     User?           @relation("CreatedBy", fields: [createdBy], references: [id])
+  trucksAssigned    Truck[]         @relation("AssignedDriver")
+  routesManaged     Route[]         @relation("RouteAdmin")
+
+  @@map("users")
+}
+
+model UserProfile {
+  id                        BigInt   @id @default(autoincrement())
+  userId                    BigInt   @unique
+  addressLine               String
+  subCity                   String
+  latitude                  Decimal? @db.Decimal(10, 8)
+  longitude                 Decimal? @db.Decimal(11, 8)
+  orgName                   String?
+  wasteGenerationEstimateKg Decimal? @db.Decimal(8, 2)
+  notifSms                  Boolean  @default(true)
+  notifEmail                Boolean  @default(true)
+  notifPush                 Boolean  @default(true)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model OtpToken {
+  id          BigInt   @id @default(autoincrement())
+  userId      BigInt
+  tokenHash   String
+  purpose     OtpPurpose
+  expiresAt   DateTime
+  used        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("otp_tokens")
+}
+
+// ====================== CORE MODELS ======================
+model PickupRequest {
+  id                  BigInt    @id @default(autoincrement())
+  userId              BigInt
+  wasteTypeId         BigInt
+  status              RequestStatus  @default(pending)
+  priority            Priority       @default(normal)
+  quantityKg          Decimal?       @db.Decimal(8, 2)
+  pickupLat           Decimal        @db.Decimal(10, 8)
+  pickupLng           Decimal        @db.Decimal(11, 8)
+  pickupAddress       String
+  preferredDate       DateTime
+  preferredTimeSlot   TimeSlot?
+  isRecurring         Boolean        @default(false)
+  recurrencePattern   String?
+  notes               String?
+  photoUrl            String?
+  rejectionReason     String?
+  approvedBy          BigInt?
+  assignedAt          DateTime?
+  estimatedArrival    DateTime?
+  actualCollectionDate DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  user            User          @relation("UserRequests", fields: [userId], references: [id])
+  wasteType       WasteType     @relation(fields: [wasteTypeId], references: [id])
+  approvedByUser  User?         @relation("ApprovedBy", fields: [approvedBy], references: [id])
+  tasks           Task[]
+  feedback        Feedback?
+  attachments     RequestAttachment[]
+
+  @@map("pickup_requests")
+}
+
+model WasteType {
+  id                    BigInt   @id @default(autoincrement())
+  name                  String   @unique
+  requiresSpecialHandling Boolean @default(false)
+  description           String?
+  createdAt             DateTime @default(now())
+
+  requests PickupRequest[]
+
+  @@map("waste_types")
+}
+
+model Truck {
+  id                BigInt   @id @default(autoincrement())
+  plateNumber       String   @unique
+  model             String?
+  capacityKg        Decimal  @db.Decimal(8, 2)
+  status            TruckStatus @default(idle)
+  currentLat        Decimal? @db.Decimal(10, 8)
+  currentLng        Decimal? @db.Decimal(11, 8)
+  lastGpsUpdate     DateTime?
+  assignedDriverId  BigInt?
+  isActive          Boolean  @default(true)
+  maintenanceStatus MaintenanceStatus @default(good)
+  lastServiceDate   DateTime?
+  nextMaintenance   DateTime?
+  fuelLogLiters     Decimal? @db.Decimal(8, 2) @default(0)
+
+  assignedDriver    User?   @relation("AssignedDriver", fields: [assignedDriverId], references: [id])
+  tasks             Task[]
+
+  @@map("trucks")
+}
+
+model Task {
+  id               BigInt   @id @default(autoincrement())
+  requestId        BigInt
+  driverId         BigInt
+  truckId          BigInt
+  routeId          BigInt?
+  routeOrder       Int?
+  status           TaskStatus @default(pending)
+  skipReason       String?
+  actualDistanceKm Decimal?   @db.Decimal(6, 2)
+  fuelUsedLiters   Decimal?   @db.Decimal(6, 2)
+  startedAt        DateTime?
+  completedAt      DateTime?
+  assignedAt       DateTime @default(now())
+
+  request PickupRequest @relation(fields: [requestId], references: [id])
+  driver  User          @relation("DriverTasks", fields: [driverId], references: [id])
+  truck   Truck         @relation(fields: [truckId], references: [id])
+  route   Route?        @relation(fields: [routeId], references: [id])
+  incidents Incident[]
+
+  @@map("tasks")
+}
+
+model Route {
+  id                  BigInt   @id @default(autoincrement())
+  adminId             BigInt
+  name                String?
+  routeDate           DateTime
+  status              RouteStatus @default(draft)
+  totalDistanceKm     Decimal?    @db.Decimal(8, 2)
+  estimatedDurationMin Int?
+  totalWasteKg        Decimal?    @db.Decimal(10, 2)
+  optimizedAt         DateTime?
+  metadata            Json?
+
+  admin User  @relation("RouteAdmin", fields: [adminId], references: [id])
+  tasks Task[]
+
+  @@map("routes")
+}
+
+// ====================== SUPPORT MODELS ======================
+model Notification {
+  id              BigInt   @id @default(autoincrement())
+  userId          BigInt
+  type            NotificationType
+  channel         Channel
+  title           String
+  body            String
+  referenceId     BigInt?
+  referenceType   String?
+  isRead          Boolean  @default(false)
+  sentAt          DateTime?
+  deliveredAt     DateTime?
+  deliveryStatus  DeliveryStatus @default(pending)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("notifications")
+}
+
+model Feedback {
+  id           BigInt   @id @default(autoincrement())
+  requestId    BigInt   @unique
+  userId       BigInt
+  rating       Int      @db.TinyInt
+  comment      String?
+  issueType    String?
+  isResolved   Boolean  @default(false)
+  resolvedBy   BigInt?
+  resolvedAt   DateTime?
+
+  request PickupRequest @relation(fields: [requestId], references: [id])
+  user    User          @relation(fields: [userId], references: [id])
+
+  @@map("feedback")
+}
+
+model Incident {
+  id          BigInt   @id @default(autoincrement())
+  reportedBy  BigInt
+  taskId      BigInt?
+  type        IncidentType
+  severity    Severity @default(medium)
+  description String
+  photoUrl    String?
+  lat         Decimal? @db.Decimal(10, 8)
+  lng         Decimal? @db.Decimal(11, 8)
+  isResolved  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  reportedByUser User @relation("ReportedIncidents", fields: [reportedBy], references: [id])
+  task           Task? @relation(fields: [taskId], references: [id])
+
+  @@map("incidents")
+}
+
+model AuditLog {
+  id          BigInt   @id @default(autoincrement())
+  actorId     BigInt
+  action      String
+  targetType  String
+  targetId    BigInt?
+  details     Json?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  actor User @relation("ActorLogs", fields: [actorId], references: [id])
+
+  @@map("audit_logs")
+}
+
+model RequestAttachment {
+  id        BigInt   @id @default(autoincrement())
+  requestId BigInt
+  fileUrl   String
+  fileType  AttachmentType
+  uploadedAt DateTime @default(now())
+
+  request PickupRequest @relation(fields: [requestId], references: [id])
+
+  @@map("request_attachments")
+}
+
+// ====================== ENUMS ======================
+enum AccountType {
+  individual
+  business
+  institution
+}
+
+enum Language {
+  en
+  am
+}
+
+enum OtpPurpose {
+  verify
+  reset
+}
+
+enum RequestStatus {
+  pending
+  approved
+  rejected
+  assigned
+  en_route
+  collected
+  cancelled
+}
+
+enum Priority {
+  normal
+  urgent
+  emergency
+}
+
+enum TimeSlot {
+  morning
+  afternoon
+  evening
+}
+
+enum TruckStatus {
+  idle
+  assigned
+  en_route
+  maintenance
+}
+
+enum MaintenanceStatus {
+  good
+  needs_service
+  under_maintenance
+}
+
+enum TaskStatus {
+  pending
+  started
+  en_route
+  collected
+  skipped
+  failed
+}
+
+enum RouteStatus {
+  draft
+  active
+  completed
+  cancelled
+}
+
+enum NotificationType {
+  status_update
+  reminder
+  alert
+  announcement
+}
+
+enum Channel {
+  push
+  sms
+  email
+  in_app
+}
+
+enum DeliveryStatus {
+  pending
+  sent
+  failed
+}
+
+enum IncidentType {
+  breakdown
+  inaccessible
+  hazardous
+  illegal_dump
+  other
+}
+
+enum Severity {
+  low
+  medium
+  high
+}
+
+enum AttachmentType {
+  photo
+  document
+  note
+}

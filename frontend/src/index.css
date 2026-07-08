@@ -1,0 +1,171 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+:root {
+  --text: #6b6375;
+  --text-h: #08060d;
+  --bg: #fff;
+  --border: #e5e4e7;
+  --code-bg: #f4f3ec;
+  --accent: #34d399; /* eco green accent */
+  --accent-alt: #3b82f6; /* eco blue accent */
+  --accent-bg: rgba(52, 211, 153, 0.1);
+  --accent-border: rgba(52, 211, 153, 0.5);
+  --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px,
+             rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 18px/145% var(--sans);
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #9ca3af;
+    --text-h: #f3f4f6;
+    --bg: #16171d;
+    --border: #2e303a;
+    --code-bg: #1f2028;
+    --accent: #34d399;
+    --accent-alt: #3b82f6;
+    --accent-bg: rgba(59, 130, 246, 0.15);
+    --accent-border: rgba(59, 130, 246, 0.5);
+    --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px,
+               rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  }
+}
+
+/* Page wrapper centers everything */
+.page-wrapper {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;   /* vertical center */
+  justify-content: center; /* horizontal center */
+  overflow: hidden;
+}
+
+
+/* Glass card */
+.glass-card {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(12px);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+  padding: 2rem;
+  width: 350px;
+  animation: fadeIn 0.8s ease;
+}
+
+/* Inputs */
+.glass-card input {
+  width: 100%;
+  padding: 0.7rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+
+.glass-card input:focus {
+  outline: 2px solid var(--accent-alt);
+}
+
+/* Buttons */
+.glass-card button {
+  width: 100%;
+  padding: 0.8rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.glass-card button:hover {
+  background: var(--accent-alt);
+}
+
+/* Spinner */
+.spinner {
+  border: 4px solid rgba(255,255,255,0.3);
+  border-top: 4px solid var(--accent-alt);
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  animation: spin 1s linear infinite;
+  margin: auto;
+}
+
+/* Animations */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Background blobs */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.6;
+  animation: move 20s infinite alternate;
+}
+
+.blob-green {
+  background: var(--accent);
+  width: 300px; height: 300px;
+  top: 10%; left: 20%;
+}
+
+.blob-blue {
+  background: var(--accent-alt);
+  width: 400px; height: 400px;
+  bottom: 15%; right: 25%;
+}
+
+@keyframes move {
+  0% { transform: translate(0,0) scale(1); }
+  100% { transform: translate(50px,-50px) scale(1.2); }
+}
+
+
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem;
+  background: #34d399;
+  color: white;
+}
+
+.content-area {
+  flex: 1;
+  padding: 2rem;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+}
+
