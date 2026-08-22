@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getPickupRequests, approvePickupRequest, rejectPickupRequest } from "../api/pickup";
 import FeedbackFormModal from "./FeedbackFormModal";
+import toast from "../utils/toast";
 
 export default function PickupList() {
   const navigate = useNavigate();
@@ -47,10 +48,10 @@ export default function PickupList() {
     if (window.confirm("Are you sure you want to approve this request?")) {
       try {
         await approvePickupRequest(id);
-        alert("Request approved.");
+        toast.success("Request approved.");
         fetchRequests(); // Refresh data
       } catch (err) {
-        alert(err.response?.data?.message || "Failed to approve request.");
+        toast.error(err.response?.data?.message || "Failed to approve request.");
       }
     }
   };
@@ -60,10 +61,10 @@ export default function PickupList() {
     if (reason !== null) {
       try {
         await rejectPickupRequest(id, reason);
-        alert("Request rejected.");
+        toast.error("Request rejected.");
         fetchRequests(); // Refresh data
       } catch (err) {
-        alert(err.response?.data?.message || "Failed to reject request.");
+        toast.error(err.response?.data?.message || "Failed to reject request.");
       }
     }
   };
@@ -75,29 +76,83 @@ export default function PickupList() {
       <h3>Pickup Requests</h3>
       
       {/* Filters Section */}
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
-        <input 
-          type="text" 
-          placeholder="Search by name, email, etc." 
-          value={filters.searchText}
-          onChange={e => setFilters({ ...filters, searchText: e.target.value, page: 1 })}
-          style={{ flex: 1, minWidth: '200px' }}
-        />
-        <select 
-          value={filters.status} 
+      <div style={{
+        display: 'flex',
+        gap: '12px',
+        marginBottom: '24px',
+        flexWrap: 'wrap',
+        padding: '16px 18px',
+        background: 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)',
+        borderRadius: '14px',
+        border: '1px solid #e2e8f0',
+        boxShadow: '0 2px 8px rgba(0,0,0,0.04)'
+      }}>
+        <div style={{ position: 'relative', flex: 1, minWidth: '200px' }}>
+          <span style={{
+            position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)',
+            fontSize: '15px', pointerEvents: 'none', color: '#94a3b8'
+          }}>🔍</span>
+          <input
+            type="text"
+            placeholder="Search by name, email, etc."
+            value={filters.searchText}
+            onChange={e => setFilters({ ...filters, searchText: e.target.value, page: 1 })}
+            style={{
+              width: '100%',
+              padding: '9px 12px 9px 36px',
+              borderRadius: '9px',
+              border: '1.5px solid #cbd5e1',
+              fontSize: '13.5px',
+              outline: 'none',
+              background: '#ffffff',
+              color: '#334155',
+              boxSizing: 'border-box',
+              transition: 'border-color 0.2s, box-shadow 0.2s',
+              fontFamily: 'inherit'
+            }}
+            onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.boxShadow = '0 0 0 3px rgba(16,185,129,0.12)'; }}
+            onBlur={e => { e.target.style.borderColor = '#cbd5e1'; e.target.style.boxShadow = 'none'; }}
+          />
+        </div>
+        <select
+          value={filters.status}
           onChange={e => setFilters({ ...filters, status: e.target.value, page: 1 })}
-          style={{ minWidth: '150px' }}
+          style={{
+            minWidth: '150px',
+            padding: '9px 14px',
+            borderRadius: '9px',
+            border: '1.5px solid #cbd5e1',
+            fontSize: '13.5px',
+            outline: 'none',
+            background: '#ffffff',
+            color: '#334155',
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+            appearance: 'auto'
+          }}
         >
           <option value="">All Statuses</option>
           <option value="pending">Pending</option>
           <option value="approved">Approved</option>
           <option value="rejected">Rejected</option>
-          <option value="completed">Completed</option>
+          <option value="collected">Collected</option>
         </select>
-        <select 
-          value={filters.priority} 
+        <select
+          value={filters.priority}
           onChange={e => setFilters({ ...filters, priority: e.target.value, page: 1 })}
-          style={{ minWidth: '150px' }}
+          style={{
+            minWidth: '150px',
+            padding: '9px 14px',
+            borderRadius: '9px',
+            border: '1.5px solid #cbd5e1',
+            fontSize: '13.5px',
+            outline: 'none',
+            background: '#ffffff',
+            color: '#334155',
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+            appearance: 'auto'
+          }}
         >
           <option value="">All Priorities</option>
           <option value="normal">Normal</option>
@@ -115,7 +170,7 @@ export default function PickupList() {
         <table className="user-table">
           <thead>
             <tr>
-              <th>ID</th>
+              <th>Reference</th>
               <th>User</th>
               <th>Waste Type</th>
               <th>Status</th>
@@ -127,7 +182,7 @@ export default function PickupList() {
           <tbody>
             {requests.map(r => (
               <tr key={r.id}>
-                <td>{r.id}</td>
+                <td>{`${r.userId || ''}${r.id}${r.userName || ''}`}</td>
                 <td>{r.userName}</td>
                 <td>{r.wasteTypeName}</td>
                 <td>
@@ -151,7 +206,7 @@ export default function PickupList() {
                   >
                     👁
                   </button>
-                  {r.status === 'completed' && (
+                  {r.status === 'collected' && (
                     <button
                       onClick={() => setFeedbackModal({ requestId: r.id, pickupAddress: r.pickupAddress || `Request #${r.id}` })}
                       style={{ padding: '5px 8px', backgroundColor: '#f59e0b', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
@@ -209,7 +264,7 @@ export default function PickupList() {
           requestId={feedbackModal.requestId}
           pickupAddress={feedbackModal.pickupAddress}
           onClose={() => setFeedbackModal(null)}
-          onSuccess={() => alert('Thank you for your feedback!')}
+          onSuccess={() => toast.success('Thank you for your feedback!')}
         />
       )}
     </div>

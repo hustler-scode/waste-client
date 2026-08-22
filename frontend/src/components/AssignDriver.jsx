@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { getTrucks, assignDriver, unassignDriver } from "../api/truck";
 import { getAllUsers } from "../api/user";
+import toast from "../utils/toast";
 
 export default function AssignDriver() {
   const [trucks, setTrucks] = useState([]);
@@ -32,17 +33,17 @@ export default function AssignDriver() {
 
   const handleAssign = async () => {
     if (!selectedTruckId || !selectedDriverId) {
-      alert("Please select both a truck and a driver.");
+      toast.success("Please select both a truck and a driver.");
       return;
     }
     try {
       await assignDriver(selectedTruckId, selectedDriverId);
-      alert("Driver assigned successfully!");
+      toast.success("Driver assigned successfully!");
       setSelectedTruckId("");
       setSelectedDriverId("");
       fetchData();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to assign driver.");
+      toast.error(err.response?.data?.message || "Failed to assign driver.");
     }
   };
 
@@ -50,10 +51,10 @@ export default function AssignDriver() {
     if (window.confirm("Are you sure you want to unassign the driver from this truck?")) {
       try {
         await unassignDriver(truckId);
-        alert("Driver unassigned successfully!");
+        toast.success("Driver unassigned successfully!");
         fetchData();
       } catch (err) {
-        alert(err.response?.data?.message || "Failed to unassign driver.");
+        toast.error(err.response?.data?.message || "Failed to unassign driver.");
       }
     }
   };

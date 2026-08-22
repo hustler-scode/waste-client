@@ -5,6 +5,7 @@ import L from "leaflet";
 import { getAllRoutes, getRouteById, getRouteSummary, deleteRoute, exportRoute, startRoute, completeRoute, updateRouteStatus, reorderTask, removeTaskFromRoute } from "../api/route";
 import icon from "leaflet/dist/images/marker-icon.png";
 import iconShadow from "leaflet/dist/images/marker-shadow.png";
+import toast from "../utils/toast";
 
 L.Marker.prototype.options.icon = L.icon({ iconUrl: icon, shadowUrl: iconShadow, iconSize: [25, 41], iconAnchor: [12, 41] });
 
@@ -73,7 +74,7 @@ export default function RouteHistoryPage() {
       const details = await getRouteById(route.id);
       setRouteDetails(details);
     } catch (err) {
-      alert("Failed to load route details.");
+      toast.error("Failed to load route details.");
     }
   };
 
@@ -111,7 +112,7 @@ export default function RouteHistoryPage() {
       await deleteRoute(id);
       fetchRoutes();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to delete route.");
+      toast.error(err.response?.data?.message || "Failed to delete route.");
     }
   };
 
@@ -125,7 +126,7 @@ export default function RouteHistoryPage() {
       a.click();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      alert("Export failed.");
+      toast.error("Export failed.");
     }
   };
 
@@ -133,10 +134,10 @@ export default function RouteHistoryPage() {
     if (!window.confirm("Start this route?")) return;
     try {
       await startRoute(id);
-      alert("Route started successfully!");
+      toast.success("Route started successfully!");
       fetchRoutes();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to start route.");
+      toast.error(err.response?.data?.message || "Failed to start route.");
     }
   };
 
@@ -144,10 +145,10 @@ export default function RouteHistoryPage() {
     if (!window.confirm("Complete this route? Ensure all tasks are completed first.")) return;
     try {
       await completeRoute(id);
-      alert("Route completed successfully!");
+      toast.success("Route completed successfully!");
       fetchRoutes();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to complete route.");
+      toast.error(err.response?.data?.message || "Failed to complete route.");
     }
   };
 
@@ -156,7 +157,7 @@ export default function RouteHistoryPage() {
       await updateRouteStatus(id, status);
       fetchRoutes();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to update status.");
+      toast.error(err.response?.data?.message || "Failed to update status.");
     }
   };
 
@@ -168,7 +169,7 @@ export default function RouteHistoryPage() {
       const details = await getRouteById(routeId);
       setRouteDetails(details);
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to reorder task.");
+      toast.error(err.response?.data?.message || "Failed to reorder task.");
     }
   };
 
@@ -179,14 +180,14 @@ export default function RouteHistoryPage() {
       const details = await getRouteById(routeId);
       setRouteDetails(details);
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to remove task.");
+      toast.error(err.response?.data?.message || "Failed to remove task.");
     }
   };
 
   const totalPages = Math.ceil(totalCount / filters.pageSize);
 
   return (
-    <div className="glass-card" style={{ overflowX: "auto" }}>
+    <div className="glass-card" style={{ width: "100%", boxSizing: "border-box", overflowX: "auto" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
         <h3>📜 Route History</h3>
         <a href="/dashboard/routes/optimization" style={{ background: "#4f46e5", color: "white", padding: "8px 16px", borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: "none" }}>

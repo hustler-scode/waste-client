@@ -11,6 +11,7 @@ import "../styles/RouteOptimization.css";
 // Fix leaflet default icon
 import icon from "leaflet/dist/images/marker-icon.png";
 import iconShadow from "leaflet/dist/images/marker-shadow.png";
+import toast from "../utils/toast";
 L.Marker.prototype.options.icon = L.icon({ iconUrl: icon, shadowUrl: iconShadow, iconSize: [25, 41], iconAnchor: [12, 41] });
 
 // Numbered marker icons
@@ -170,7 +171,7 @@ export default function RouteOptimizationPage() {
 
   // Frontend TSP Optimize via OSRM
   const handleOptimize = async () => {
-    if (tasks.length === 0) return alert("No tasks to optimize.");
+    if (tasks.length === 0) return toast.success("No tasks to optimize.");
     
     const startLng = activeStartPos?.lng ?? 38.74;
     const startLat = activeStartPos?.lat ?? 9.03;
@@ -215,7 +216,7 @@ export default function RouteOptimizationPage() {
 
     } catch (err) {
       console.error("OSRM TSP failed", err);
-      alert(err.message || "Optimization failed.");
+      toast.error(err.message || "Optimization failed.");
     } finally {
       setLoadingAI(false);
     }
@@ -223,7 +224,7 @@ export default function RouteOptimizationPage() {
 
   // Apply route (create in backend)
   const handleApply = async () => {
-    if (tasks.length === 0) return alert("No tasks to apply.");
+    if (tasks.length === 0) return toast.success("No tasks to apply.");
     setShowCreateModal(true);
   };
 
@@ -239,9 +240,9 @@ export default function RouteOptimizationPage() {
       await applyOptimization(created.id, tasks.map(t => t.taskId));
       setShowCreateModal(false);
       setRouteName("");
-      alert(`Route #${created.id} created and saved!`);
+      toast.success(`Route #${created.id} created and saved!`);
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to create route.");
+      toast.error(err.response?.data?.message || "Failed to create route.");
     }
   };
 

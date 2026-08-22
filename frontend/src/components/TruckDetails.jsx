@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getTruckById } from "../api/truck";
+import toast from "../utils/toast";
 
 export default function TruckDetails() {
   const { id } = useParams();
@@ -14,7 +15,7 @@ export default function TruckDetails() {
         const data = await getTruckById(id);
         setTruck(data);
       } catch (err) {
-        alert("Failed to load truck details.");
+        toast.error("Failed to load truck details.");
       } finally {
         setLoading(false);
       }

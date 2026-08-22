@@ -1,7 +1,7 @@
 // src/services/signalrService.js
 import * as signalR from "@microsoft/signalr";
 
-const HUB_URL = "https://localhost:7029/notificationHub";
+const HUB_URL = "https://localhost:7029/hubs/notifications";
 
 let connection = null;
 const listeners = new Set();
@@ -59,4 +59,20 @@ export async function stopConnection() {
 
 export function getConnectionState() {
   return connection?.state ?? "Disconnected";
+}
+
+export function onDriverLocationUpdated(callback) {
+  if (!connection) return () => {};
+  connection.on("DriverLocationUpdated", callback);
+  return () => connection.off("DriverLocationUpdated", callback);
+}
+
+export async function sendDriverLocation(lat, lng) {
+  if (connection && connection.state === signalR.HubConnectionState.Connected) {
+    try {
+      await connection.invoke("UpdateDriverLocation", lat, lng);
+    } catch (err) {
+      console.error("Failed to send driver location via SignalR", err);
+    }
+  }
 }

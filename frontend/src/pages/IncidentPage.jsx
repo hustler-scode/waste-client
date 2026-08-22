@@ -269,7 +269,7 @@ export default function IncidentPage() {
 
       {/* Charts */}
       {stats && (Object.keys(stats.typeDistribution ?? {}).length > 0 || Object.keys(stats.severityDistribution ?? {}).length > 0) && (
-        <div className="glass-card" style={{ display: "flex", gap: 32, marginBottom: 24, padding: "16px 20px", flexWrap: "wrap" }}>
+        <div className="glass-card" style={{ width: "100%", boxSizing: "border-box", display: "flex", gap: 32, marginBottom: 24, padding: "16px 20px", flexWrap: "wrap" }}>
           {Object.keys(stats.typeDistribution ?? {}).length > 0 && (
             <BarChart title="By Incident Type" data={stats.typeDistribution} />
           )}
@@ -296,7 +296,7 @@ export default function IncidentPage() {
       )}
 
       {/* Filters */}
-      <div className="glass-card" style={{ marginBottom: 20, padding: "14px 16px" }}>
+      <div className="glass-card" style={{ width: "100%", boxSizing: "border-box", marginBottom: 20, padding: "14px 16px" }}>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <select value={filters.severity} onChange={(e) => setFilters({ ...filters, severity: e.target.value, page: 1 })}
             style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #d1d5db", fontSize: 13 }}>
@@ -323,7 +323,7 @@ export default function IncidentPage() {
       </div>
 
       {/* Table */}
-      <div className="glass-card" style={{ overflowX: "auto", padding: 0 }}>
+      <div className="glass-card" style={{ width: "100%", boxSizing: "border-box", overflowX: "auto", padding: 0 }}>
         {loading ? (
           <div style={{ padding: 40, textAlign: "center", color: "#64748b" }}>Loading incidents...</div>
         ) : incidents.length === 0 ? (

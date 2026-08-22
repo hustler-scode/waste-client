@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { getAllFeedback, getFeedbackStats, resolveFeedback, deleteFeedback } from "../api/feedback";
+import { getAllFeedback, getFeedbackStats, resolveFeedback, deleteFeedback, createFeedback, updateFeedback } from "../api/feedback";
+import { getPickupRequests } from "../api/pickup";
 
 const RATING_COLORS = { 1: "#ef4444", 2: "#f97316", 3: "#f59e0b", 4: "#22c55e", 5: "#16a34a" };
 
@@ -31,12 +32,38 @@ export default function FeedbackPage() {
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({ page: 1, pageSize: 10, minRating: "", maxRating: "", isResolved: "", issueType: "" });
   const [totalCount, setTotalCount] = useState(0);
+  const [pickupRequests, setPickupRequests] = useState([]);
   const [resolveModal, setResolveModal] = useState(null); // { id, notes }
+  const [formModal, setFormModal] = useState(null); // { isEdit, id, requestId, rating, comment, issueType }
   const [toast, setToast] = useState(null);
 
   const showToast = (msg, type = "success") => {
     setToast({ msg, type });
     setTimeout(() => setToast(null), 3000);
+  };
+
+  const handleSaveFeedback = async () => {
+    try {
+      if (formModal.isEdit) {
+        await updateFeedback(formModal.id, {
+          rating: formModal.rating,
+          comment: formModal.comment
+        });
+        showToast("Feedback updated successfully!");
+      } else {
+        await createFeedback({
+          requestId: formModal.requestId,
+          rating: formModal.rating,
+          comment: formModal.comment,
+          issueType: formModal.issueType
+        });
+        showToast("Feedback created successfully!");
+      }
+      setFormModal(null);
+      fetchAll();
+    } catch (err) {
+      showToast(err.response?.data?.message || "Failed to save feedback.", "error");
+    }
   };
 
   const fetchAll = async () => {
@@ -57,6 +84,18 @@ export default function FeedbackPage() {
   };
 
   useEffect(() => { fetchAll(); }, [filters]);
+  
+  useEffect(() => {
+    const fetchRequests = async () => {
+      try {
+        const result = await getPickupRequests();
+        setPickupRequests(result.items || (Array.isArray(result) ? result : []));
+      } catch (err) {
+        console.error("Failed to fetch pickup requests", err);
+      }
+    };
+    fetchRequests();
+  }, []);
 
   const handleResolve = async () => {
     try {
@@ -101,6 +140,12 @@ export default function FeedbackPage() {
           <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: "#1e293b" }}>⭐ Feedback Management</h2>
           <p style={{ margin: "4px 0 0 0", color: "#64748b", fontSize: 13 }}>Review, resolve, and analyze customer feedback</p>
         </div>
+        <button
+          onClick={() => setFormModal({ isEdit: false, requestId: "", rating: 5, comment: "", issueType: "" })}
+          style={{ padding: "10px 16px", background: "#4f46e5", color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 }}
+        >
+          + Add Feedback
+        </button>
       </div>
 
       {/* Stats Cards */}
@@ -115,7 +160,7 @@ export default function FeedbackPage() {
 
       {/* Rating Bar Distribution */}
       {stats && (
-        <div className="glass-card" style={{ marginBottom: 24, padding: "16px 20px" }}>
+        <div className="glass-card" style={{ width: "100%", boxSizing: "border-box", marginBottom: 24, padding: "16px 20px" }}>
           <h4 style={{ margin: "0 0 14px 0", fontSize: 14, color: "#374151" }}>Rating Distribution</h4>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {[5, 4, 3, 2, 1].map((star) => {
@@ -136,7 +181,7 @@ export default function FeedbackPage() {
       )}
 
       {/* Filters */}
-      <div className="glass-card" style={{ marginBottom: 20, padding: "14px 16px" }}>
+      <div className="glass-card" style={{ width: "100%", boxSizing: "border-box", marginBottom: 20, padding: "14px 16px" }}>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <select value={filters.minRating} onChange={(e) => setFilters({ ...filters, minRating: e.target.value, page: 1 })} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #d1d5db", fontSize: 13 }}>
             <option value="">Min Rating</option>
@@ -159,7 +204,7 @@ export default function FeedbackPage() {
       </div>
 
       {/* Table */}
-      <div className="glass-card" style={{ overflowX: "auto", padding: 0 }}>
+      <div className="glass-card" style={{ width: "100%", boxSizing: "border-box", overflowX: "auto", padding: 0 }}>
         {loading ? (
           <div style={{ padding: 40, textAlign: "center", color: "#64748b" }}>Loading feedback...</div>
         ) : feedbacks.length === 0 ? (
@@ -227,6 +272,12 @@ export default function FeedbackPage() {
                         </button>
                       )}
                       <button
+                        onClick={() => setFormModal({ isEdit: true, id: fb.id, requestId: fb.requestId, rating: fb.rating, comment: fb.comment || "", issueType: fb.issueType || "" })}
+                        style={{ padding: "4px 10px", fontSize: 11, background: "#3b82f6", color: "white", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600 }}
+                      >
+                        ✏️ Edit
+                      </button>
+                      <button
                         onClick={() => handleDelete(fb.id)}
                         style={{ padding: "4px 10px", fontSize: 11, background: "#ef4444", color: "white", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600 }}
                       >
@@ -269,6 +320,77 @@ export default function FeedbackPage() {
               <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
                 <button onClick={handleResolve} style={{ flex: 1, background: "#22c55e", color: "white", border: "none", padding: "11px 0", borderRadius: 8, fontWeight: 600, cursor: "pointer" }}>Mark Resolved</button>
                 <button onClick={() => setResolveModal(null)} style={{ flex: 1, background: "#f1f5f9", color: "#64748b", border: "none", padding: "11px 0", borderRadius: 8, fontWeight: 600, cursor: "pointer" }}>Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create / Edit Form Modal */}
+      {formModal && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 3000 }}>
+          <div style={{ background: "white", borderRadius: 14, width: 420, boxShadow: "0 20px 60px rgba(0,0,0,0.2)", overflow: "hidden" }}>
+            <div style={{ background: formModal.isEdit ? "#3b82f6" : "#4f46e5", padding: "16px 20px", color: "white" }}>
+              <h3 style={{ margin: 0, fontWeight: 700 }}>{formModal.isEdit ? "✏️ Edit Feedback" : "+ Add Feedback"}</h3>
+            </div>
+            <div style={{ padding: 20 }}>
+              
+              {!formModal.isEdit && (
+                <div style={{ marginBottom: 12 }}>
+                  <label style={{ fontSize: 13, fontWeight: 600, color: "#374151", display: "block", marginBottom: 6 }}>Request Reference</label>
+                  <select
+                    value={formModal.requestId}
+                    onChange={(e) => setFormModal({ ...formModal, requestId: e.target.value ? parseInt(e.target.value) : "" })}
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid #d1d5db", boxSizing: "border-box", backgroundColor: "white" }}
+                  >
+                    <option value="">Select a request...</option>
+                    {pickupRequests.map(r => (
+                      <option key={r.id} value={r.id}>
+                        {`${r.userId || ''}${r.id}${r.userName || ''}`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div style={{ marginBottom: 12 }}>
+                <label style={{ fontSize: 13, fontWeight: 600, color: "#374151", display: "block", marginBottom: 6 }}>Rating (1-5)</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="5"
+                  value={formModal.rating}
+                  onChange={(e) => setFormModal({ ...formModal, rating: parseInt(e.target.value) })}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid #d1d5db", boxSizing: "border-box" }}
+                />
+              </div>
+
+              {!formModal.isEdit && (
+                <div style={{ marginBottom: 12 }}>
+                  <label style={{ fontSize: 13, fontWeight: 600, color: "#374151", display: "block", marginBottom: 6 }}>Issue Type</label>
+                  <input
+                    type="text"
+                    value={formModal.issueType}
+                    onChange={(e) => setFormModal({ ...formModal, issueType: e.target.value })}
+                    placeholder="e.g. Delay, Driver Behavior..."
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid #d1d5db", boxSizing: "border-box" }}
+                  />
+                </div>
+              )}
+
+              <div style={{ marginBottom: 16 }}>
+                <label style={{ fontSize: 13, fontWeight: 600, color: "#374151", display: "block", marginBottom: 6 }}>Comment</label>
+                <textarea
+                  rows={3}
+                  value={formModal.comment}
+                  onChange={(e) => setFormModal({ ...formModal, comment: e.target.value })}
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid #d1d5db", boxSizing: "border-box", resize: "vertical" }}
+                />
+              </div>
+
+              <div style={{ display: "flex", gap: 10 }}>
+                <button onClick={handleSaveFeedback} style={{ flex: 1, background: formModal.isEdit ? "#3b82f6" : "#4f46e5", color: "white", border: "none", padding: "11px 0", borderRadius: 8, fontWeight: 600, cursor: "pointer" }}>Save</button>
+                <button onClick={() => setFormModal(null)} style={{ flex: 1, background: "#f1f5f9", color: "#64748b", border: "none", padding: "11px 0", borderRadius: 8, fontWeight: 600, cursor: "pointer" }}>Cancel</button>
               </div>
             </div>
           </div>

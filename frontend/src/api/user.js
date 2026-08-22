@@ -65,3 +65,11 @@ export const updateMyProfile = async (data) => {
   });
   return res.data;
 };
+
+export const getCurrentUserRoles = async () => {
+  const token = localStorage.getItem("token");
+  const res = await axios.get(`${API_BASE}/cuurenuserroles`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.data;
+};

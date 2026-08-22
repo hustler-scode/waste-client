@@ -11,6 +11,7 @@ import "../styles/Profile.css";
 // Fix for default marker icon missing in React
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
+import toast from "../utils/toast";
 
 let DefaultIcon = L.icon({
     iconUrl: icon,
@@ -73,7 +74,7 @@ function ChangePassword() {
         type="button" 
         className="btn-accent" 
         style={{ marginTop: '14px', width: '100%' }}
-        onClick={(e) => { e.preventDefault(); alert("Password updated successfully!"); }}
+        onClick={(e) => { e.preventDefault(); toast.success("Password updated successfully!"); }}
       >
         Change Password
       </button>
@@ -112,7 +113,7 @@ function NotificationPrefs() {
         type="button" 
         className="btn-accent" 
         style={{ marginTop: '16px', width: '100%' }}
-        onClick={(e) => { e.preventDefault(); alert("Preferences saved!"); }}
+        onClick={(e) => { e.preventDefault(); toast.success("Preferences saved!"); }}
       >
         Save Preferences
       </button>
@@ -194,10 +195,10 @@ export default function PersonalInfo() {
         longitude: form.longitude ? parseFloat(form.longitude) : null
       });
 
-      alert("Profile updated successfully!");
+      toast.success("Profile updated successfully!");
       setSaved(true);
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to update profile");
+      toast.error(err.response?.data?.message || "Failed to update profile");
     }
   };
 

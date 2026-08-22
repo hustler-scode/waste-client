@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { getAssignmentSuggestions, assignTask } from "../api/task";
+import toast from "../utils/toast";
 
 export default function AssignTaskModal({ requestId, onClose, onSuccess }) {
   const [suggestions, setSuggestions] = useState([]);
@@ -18,7 +19,7 @@ export default function AssignTaskModal({ requestId, onClose, onSuccess }) {
         }
       } catch (err) {
         console.error("Failed to fetch suggestions", err);
-        alert("Failed to load assignment suggestions.");
+        toast.error("Failed to load assignment suggestions.");
       } finally {
         setLoading(false);
       }
@@ -29,7 +30,7 @@ export default function AssignTaskModal({ requestId, onClose, onSuccess }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!selectedDriverId || !selectedTruckId) {
-      alert("Please select a driver and a truck.");
+      toast.success("Please select a driver and a truck.");
       return;
     }
 
@@ -39,10 +40,10 @@ export default function AssignTaskModal({ requestId, onClose, onSuccess }) {
         driverId: parseInt(selectedDriverId),
         truckId: parseInt(selectedTruckId)
       });
-      alert("Task assigned successfully!");
+      toast.success("Task assigned successfully!");
       onSuccess();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to assign task.");
+      toast.error(err.response?.data?.message || "Failed to assign task.");
     }
   };
 

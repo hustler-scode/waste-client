@@ -24,6 +24,7 @@ import NotificationsPage from "./NotificationsPage";
 import FeedbackPage from "./FeedbackPage";
 import IncidentPage from "./IncidentPage";
 import ReportPage from "./ReportPage";
+import LiveDriverMap from "./LiveDriverMap";
 import "../styles/Dashboard.css";
 
 
@@ -58,6 +59,7 @@ export default function Dashboard() {
             <Route path="feedback" element={<FeedbackPage />} />
             <Route path="incidents" element={<IncidentPage />} />
             <Route path="reports" element={<ReportPage />} />
+            <Route path="driver-tracking" element={<LiveDriverMap />} />
           </Routes>
         </div>
       </div>

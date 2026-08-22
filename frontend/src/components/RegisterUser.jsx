@@ -1,3 +1,4 @@
+import toast from "../utils/toast";
 // src/components/RegisterUser.jsx
 import { useState } from "react";
 import { createUser } from "../api/user";
@@ -16,10 +17,10 @@ export default function RegisterUser() {
     e.preventDefault();
     try {
       await createUser(form);
-      alert("User registered successfully!");
+      toast.success("User registered successfully!");
       setForm({ fullName: "", email: "", phone: "", password: "", accountType: 0, languagePref: 0 });
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to register user.");
+      toast.error(err.response?.data?.message || "Failed to register user.");
     }
   };
 

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getTaskById } from "../api/task";
 import { getIncidentsByTask } from "../api/incident";
 import ReportIncidentModal from "./ReportIncidentModal";
+import toast from "../utils/toast";
 
 export default function TaskDetails() {
   const { id } = useParams();
@@ -22,7 +23,7 @@ export default function TaskDetails() {
       setIncidents(incidentData || []);
     } catch (err) {
       console.error(err);
-      alert("Failed to load task details and incidents.");
+      toast.error("Failed to load task details and incidents.");
     } finally {
       setLoading(false);
     }

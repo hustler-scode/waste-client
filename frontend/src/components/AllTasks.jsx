@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAllTasks, startTask, completeTask, skipTask, reportTaskIssue } from "../api/task";
+import toast from "../utils/toast";
 
 export default function AllTasks() {
   const [tasks, setTasks] = useState([]);
@@ -51,10 +52,10 @@ export default function AllTasks() {
   const handleStartTask = async (id) => {
     try {
       await startTask(id);
-      alert("Task started successfully!");
+      toast.success("Task started successfully!");
       fetchTasks();
     } catch (err) {
-      alert(err.response?.data?.message || err.response?.data || "Failed to start task.");
+      toast.error(err.response?.data?.message || err.response?.data || "Failed to start task.");
     }
   };
 
@@ -67,11 +68,11 @@ export default function AllTasks() {
         fuelUsedLiters: completeForm.fuelUsedLiters ? parseFloat(completeForm.fuelUsedLiters) : null,
         photoUrl: completeForm.photoUrl
       });
-      alert("Task completed successfully!");
+      toast.success("Task completed successfully!");
       setCompleteModalOpen(false);
       fetchTasks();
     } catch (err) {
-      alert(err.response?.data?.message || err.response?.data || "Failed to complete task.");
+      toast.error(err.response?.data?.message || err.response?.data || "Failed to complete task.");
     }
   };
 
@@ -79,11 +80,11 @@ export default function AllTasks() {
     e.preventDefault();
     try {
       await skipTask(selectedTaskId, skipReason);
-      alert("Task skipped successfully!");
+      toast.success("Task skipped successfully!");
       setSkipModalOpen(false);
       fetchTasks();
     } catch (err) {
-      alert(err.response?.data?.message || err.response?.data || "Failed to skip task.");
+      toast.error(err.response?.data?.message || err.response?.data || "Failed to skip task.");
     }
   };
 
@@ -91,11 +92,11 @@ export default function AllTasks() {
     e.preventDefault();
     try {
       await reportTaskIssue(selectedTaskId, issueText);
-      alert("Issue reported successfully!");
+      toast.success("Issue reported successfully!");
       setIssueModalOpen(false);
       fetchTasks();
     } catch (err) {
-      alert(err.response?.data?.message || err.response?.data || "Failed to report issue.");
+      toast.error(err.response?.data?.message || err.response?.data || "Failed to report issue.");
     }
   };
 

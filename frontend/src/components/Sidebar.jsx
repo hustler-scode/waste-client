@@ -1,6 +1,7 @@
 // src/components/Sidebar.jsx
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { NavLink } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 import {
   LayoutDashboard,
   User,
@@ -21,11 +22,14 @@ import {
   Users,
   ChevronDown,
   ChevronRight,
-  Layers
+  Layers,
+  LogOut,
+  MapPin
 } from "lucide-react";
 import "../styles/Sidebar.css";
 
 export default function Sidebar({ open }) {
+  const { logout, hasPermission } = useContext(AuthContext);
   const [profileOpen, setProfileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pickupOpen, setPickupOpen] = useState(false);
@@ -144,93 +148,112 @@ export default function Sidebar({ open }) {
           </NavLink>
 
           {/* Route Planning Group */}
-          <div className="sidebar-group">
-            <button
-              onClick={() => open && setRoutesOpen(!routesOpen)}
-              className={`submenu-toggle ${routesOpen ? "open" : ""}`}
-              disabled={!open}
-            >
-              <Navigation className="nav-icon" size={20} />
-              {open && (
-                <>
-                  <span className="nav-label">Route Planning</span>
-                  {routesOpen ? (
-                    <ChevronDown className="chevron" size={16} />
-                  ) : (
-                    <ChevronRight className="chevron" size={16} />
-                  )}
-                </>
+          {hasPermission("canOptimizeRoutes") && (
+            <div className="sidebar-group">
+              <button
+                onClick={() => open && setRoutesOpen(!routesOpen)}
+                className={`submenu-toggle ${routesOpen ? "open" : ""}`}
+                disabled={!open}
+              >
+                <Navigation className="nav-icon" size={20} />
+                {open && (
+                  <>
+                    <span className="nav-label">Route Planning</span>
+                    {routesOpen ? (
+                      <ChevronDown className="chevron" size={16} />
+                    ) : (
+                      <ChevronRight className="chevron" size={16} />
+                    )}
+                  </>
+                )}
+              </button>
+              {open && routesOpen && (
+                <div className="submenu">
+                  <NavLink
+                    to="/dashboard/routes/optimization"
+                    className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
+                  >
+                    <span className="bullet"></span>
+                    <span className="nav-label">Optimization Map</span>
+                  </NavLink>
+                  <NavLink
+                    to="/dashboard/routes/history"
+                    className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
+                  >
+                    <History className="submenu-icon" size={16} />
+                    <span className="nav-label">Route History</span>
+                  </NavLink>
+                </div>
               )}
-            </button>
-            {open && routesOpen && (
-              <div className="submenu">
-                <NavLink
-                  to="/dashboard/routes/optimization"
-                  className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
-                >
-                  <span className="bullet"></span>
-                  <span className="nav-label">Optimization Map</span>
-                </NavLink>
-                <NavLink
-                  to="/dashboard/routes/history"
-                  className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
-                >
-                  <History className="submenu-icon" size={16} />
-                  <span className="nav-label">Route History</span>
-                </NavLink>
-              </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {/* SECTION: FLEET */}
-        <div className="nav-section">
-          {open && <p className="nav-section-title">Fleet Management</p>}
-          <div className="sidebar-group">
-            <button
-              onClick={() => open && setFleetOpen(!fleetOpen)}
-              className={`submenu-toggle ${fleetOpen ? "open" : ""}`}
-              disabled={!open}
-            >
-              <Layers className="nav-icon" size={20} />
-              {open && (
-                <>
-                  <span className="nav-label">Fleet & Tasks</span>
-                  {fleetOpen ? (
-                    <ChevronDown className="chevron" size={16} />
-                  ) : (
-                    <ChevronRight className="chevron" size={16} />
+        {(hasPermission("canManageTrucks") || hasPermission("canAssignTasks")) && (
+          <div className="nav-section">
+            {open && <p className="nav-section-title">Fleet Management</p>}
+            <div className="sidebar-group">
+              <button
+                onClick={() => open && setFleetOpen(!fleetOpen)}
+                className={`submenu-toggle ${fleetOpen ? "open" : ""}`}
+                disabled={!open}
+              >
+                <Layers className="nav-icon" size={20} />
+                {open && (
+                  <>
+                    <span className="nav-label">Fleet & Tasks</span>
+                    {fleetOpen ? (
+                      <ChevronDown className="chevron" size={16} />
+                    ) : (
+                      <ChevronRight className="chevron" size={16} />
+                    )}
+                  </>
+                )}
+              </button>
+              {open && fleetOpen && (
+                <div className="submenu">
+                  {hasPermission("canManageTrucks") && (
+                    <NavLink
+                      to="/dashboard/fleet/trucks"
+                      className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
+                    >
+                      <Truck className="submenu-icon" size={16} />
+                      <span className="nav-label">Truck List</span>
+                    </NavLink>
                   )}
-                </>
+                  {hasPermission("canAssignTasks") && (
+                    <>
+                      <NavLink
+                        to="/dashboard/fleet/trucks/assign"
+                        className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
+                      >
+                        <UserCheck className="submenu-icon" size={16} />
+                        <span className="nav-label">Assign Driver</span>
+                      </NavLink>
+                      <NavLink
+                        to="/dashboard/fleet/tasks"
+                        className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
+                      >
+                        <CalendarRange className="submenu-icon" size={16} />
+                        <span className="nav-label">All Tasks</span>
+                      </NavLink>
+                    </>
+                  )}
+                  {(hasPermission("canAssignTasks") || hasPermission("canViewAllRequests")) && (
+                    <NavLink
+                      to="/dashboard/driver-tracking"
+                      className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
+                    >
+                      <MapPin className="submenu-icon" size={16} />
+                      <span className="nav-label">Live Tracking</span>
+                    </NavLink>
+                  )}
+                </div>
               )}
-            </button>
-            {open && fleetOpen && (
-              <div className="submenu">
-                <NavLink
-                  to="/dashboard/fleet/trucks"
-                  className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
-                >
-                  <Truck className="submenu-icon" size={16} />
-                  <span className="nav-label">Truck List</span>
-                </NavLink>
-                <NavLink
-                  to="/dashboard/fleet/trucks/assign"
-                  className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
-                >
-                  <UserCheck className="submenu-icon" size={16} />
-                  <span className="nav-label">Assign Driver</span>
-                </NavLink>
-                <NavLink
-                  to="/dashboard/fleet/tasks"
-                  className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
-                >
-                  <CalendarRange className="submenu-icon" size={16} />
-                  <span className="nav-label">All Tasks</span>
-                </NavLink>
-              </div>
-            )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* SECTION: SYSTEM & ANALYTICS */}
         <div className="nav-section">
@@ -244,76 +267,97 @@ export default function Sidebar({ open }) {
             {open && <span className="nav-label">Notifications</span>}
           </NavLink>
 
-          <NavLink
-            to="/dashboard/feedback"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            <MessageSquare className="nav-icon" size={20} />
-            {open && <span className="nav-label">Feedback</span>}
-          </NavLink>
+          {hasPermission("canManageFeedback") && (
+            <NavLink
+              to="/dashboard/feedback"
+              className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+            >
+              <MessageSquare className="nav-icon" size={20} />
+              {open && <span className="nav-label">Feedback</span>}
+            </NavLink>
+          )}
 
-          <NavLink
-            to="/dashboard/incidents"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            <AlertTriangle className="nav-icon" size={20} />
-            {open && <span className="nav-label">Incidents</span>}
-          </NavLink>
+          {hasPermission("canViewIncidents") && (
+            <NavLink
+              to="/dashboard/incidents"
+              className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+            >
+              <AlertTriangle className="nav-icon" size={20} />
+              {open && <span className="nav-label">Incidents</span>}
+            </NavLink>
+          )}
 
-          <NavLink
-            to="/dashboard/reports"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            <BarChart3 className="nav-icon" size={20} />
-            {open && <span className="nav-label">Reports</span>}
-          </NavLink>
+          {hasPermission("canViewReports") && (
+            <NavLink
+              to="/dashboard/reports"
+              className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+            >
+              <BarChart3 className="nav-icon" size={20} />
+              {open && <span className="nav-label">Reports</span>}
+            </NavLink>
+          )}
 
-          <NavLink
-            to="/dashboard/roles"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            <Key className="nav-icon" size={20} />
-            {open && <span className="nav-label">Role Management</span>}
-          </NavLink>
+          {hasPermission("canManageRoles") && (
+            <NavLink
+              to="/dashboard/roles"
+              className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+            >
+              <Key className="nav-icon" size={20} />
+              {open && <span className="nav-label">Role Management</span>}
+            </NavLink>
+          )}
 
           {/* User Settings Group */}
-          <div className="sidebar-group">
-            <button
-              onClick={() => open && setSettingsOpen(!settingsOpen)}
-              className={`submenu-toggle ${settingsOpen ? "open" : ""}`}
-              disabled={!open}
-            >
-              <Users className="nav-icon" size={20} />
-              {open && (
-                <>
-                  <span className="nav-label">User Settings</span>
-                  {settingsOpen ? (
-                    <ChevronDown className="chevron" size={16} />
-                  ) : (
-                    <ChevronRight className="chevron" size={16} />
-                  )}
-                </>
+          {hasPermission("canManageUsers") && (
+            <div className="sidebar-group">
+              <button
+                onClick={() => open && setSettingsOpen(!settingsOpen)}
+                className={`submenu-toggle ${settingsOpen ? "open" : ""}`}
+                disabled={!open}
+              >
+                <Users className="nav-icon" size={20} />
+                {open && (
+                  <>
+                    <span className="nav-label">User Settings</span>
+                    {settingsOpen ? (
+                      <ChevronDown className="chevron" size={16} />
+                    ) : (
+                      <ChevronRight className="chevron" size={16} />
+                    )}
+                  </>
+                )}
+              </button>
+              {open && settingsOpen && (
+                <div className="submenu">
+                  <NavLink
+                    to="/dashboard/settings/register"
+                    className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
+                  >
+                    <UserPlus className="submenu-icon" size={16} />
+                    <span className="nav-label">Register User</span>
+                  </NavLink>
+                  <NavLink
+                    to="/dashboard/settings/users"
+                    className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
+                  >
+                    <Users className="submenu-icon" size={16} />
+                    <span className="nav-label">User List</span>
+                  </NavLink>
+                </div>
               )}
-            </button>
-            {open && settingsOpen && (
-              <div className="submenu">
-                <NavLink
-                  to="/dashboard/settings/register"
-                  className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
-                >
-                  <UserPlus className="submenu-icon" size={16} />
-                  <span className="nav-label">Register User</span>
-                </NavLink>
-                <NavLink
-                  to="/dashboard/settings/users"
-                  className={({ isActive }) => `submenu-item ${isActive ? "active" : ""}`}
-                >
-                  <Users className="submenu-icon" size={16} />
-                  <span className="nav-label">User List</span>
-                </NavLink>
-              </div>
-            )}
-          </div>
+            </div>
+          )}
+        </div>
+        {/* SECTION: BOTTOM / LOGOUT */}
+        <div className="nav-section" style={{ marginTop: "auto", paddingTop: "20px", borderTop: "1px solid var(--border)", paddingBottom: "20px" }}>
+          <button 
+            onClick={logout} 
+            className="nav-item" 
+            style={{ width: "100%", background: "none", border: "none", color: "#ef4444", cursor: "pointer", textAlign: "left" }}
+          >
+            <LogOut className="nav-icon" size={20} />
+            {open && <span className="nav-label">Logout</span>}
+          </button>
         </div>
       </nav>
     </aside>

@@ -1,13 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getMyTasks, startTask, skipTask, reportTaskIssue } from "../api/task";
 import CompleteTaskModal from "./CompleteTaskModal";
 import ReportIncidentModal from "./ReportIncidentModal";
+import toast from "../utils/toast";
+import { sendDriverLocation } from "../services/signalrService";
+import { MapPin, MapPinOff } from "lucide-react";
 
 export default function DriverDashboard() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [completingTaskId, setCompletingTaskId] = useState(null);
   const [reportingTaskId, setReportingTaskId] = useState(null);
+  const [isSharingLocation, setIsSharingLocation] = useState(false);
+  const watchIdRef = useRef(null);
 
   const fetchTasks = async () => {
     setLoading(true);
@@ -26,12 +31,47 @@ export default function DriverDashboard() {
     fetchTasks();
   }, []);
 
+  useEffect(() => {
+    if (isSharingLocation) {
+      if ("geolocation" in navigator) {
+        watchIdRef.current = navigator.geolocation.watchPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            sendDriverLocation(latitude, longitude);
+          },
+          (error) => {
+            console.error("Error watching position", error);
+            toast.error("Could not get location. Please allow location access.");
+            setIsSharingLocation(false);
+          },
+          { enableHighAccuracy: true, maximumAge: 10000, timeout: 5000 }
+        );
+        toast.success("Location sharing enabled.");
+      } else {
+        toast.error("Geolocation is not supported by your browser.");
+        setIsSharingLocation(false);
+      }
+    } else {
+      if (watchIdRef.current !== null) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
+        toast.success("Location sharing disabled.");
+      }
+    }
+
+    return () => {
+      if (watchIdRef.current !== null) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+      }
+    };
+  }, [isSharingLocation]);
+
   const handleStart = async (id) => {
     try {
       await startTask(id);
       fetchTasks();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to start task.");
+      toast.error(err.response?.data?.message || "Failed to start task.");
     }
   };
 
@@ -42,7 +82,7 @@ export default function DriverDashboard() {
         await skipTask(id, reason);
         fetchTasks();
       } catch (err) {
-        alert(err.response?.data?.message || "Failed to skip task.");
+        toast.error(err.response?.data?.message || "Failed to skip task.");
       }
     }
   };
@@ -51,11 +91,32 @@ export default function DriverDashboard() {
     setReportingTaskId(id);
   };
 
-  if (loading) return <div className="glass-card">Loading your routes...</div>;
+  if (loading) return <div className="glass-card" style={{ width: "100%", boxSizing: "border-box" }}>Loading your routes...</div>;
 
   return (
-    <div className="glass-card">
-      <h3>My Active Routes</h3>
+    <div className="glass-card" style={{ width: "100%", boxSizing: "border-box" }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <h3 style={{ margin: 0 }}>My Active Routes</h3>
+        <button 
+          onClick={() => setIsSharingLocation(!isSharingLocation)}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            backgroundColor: isSharingLocation ? '#16a34a' : '#4b5563',
+            color: 'white',
+            border: 'none',
+            padding: '10px 16px',
+            borderRadius: '8px',
+            cursor: 'pointer',
+            fontWeight: 'bold',
+            transition: 'background-color 0.2s'
+          }}
+        >
+          {isSharingLocation ? <MapPin size={18} /> : <MapPinOff size={18} />}
+          {isSharingLocation ? "Stop Sharing Location" : "Share My Location"}
+        </button>
+      </div>
       
       {tasks.length === 0 ? (
         <p>You have no active tasks currently assigned to you.</p>

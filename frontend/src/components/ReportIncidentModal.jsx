@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { reportIncident } from "../api/incident";
+import toast from "../utils/toast";
 
 const INCIDENT_TYPES = ["breakdown", "inaccessible", "hazardous", "illegal_dump", "other"];
 const SEVERITIES = ["low", "medium", "high"];
@@ -16,7 +17,7 @@ export default function ReportIncidentModal({ taskId, onClose, onSuccess }) {
 
   const handleGetLocation = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser.");
+      toast.error("Geolocation is not supported by your browser.");
       return;
     }
     setLocating(true);
@@ -28,7 +29,7 @@ export default function ReportIncidentModal({ taskId, onClose, onSuccess }) {
       },
       (err) => {
         console.error(err);
-        alert("Unable to retrieve location. Please enter coordinates manually.");
+        toast.error("Unable to retrieve location. Please enter coordinates manually.");
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }

@@ -134,20 +134,22 @@ export default function EditRoleModal({ role, onClose, onUpdated }) {
             {apiError && <div className="alert alert-error">⚠️ {apiError}</div>}
 
             <div className="form-group">
-              <label className="form-label">Role Name <span className="required">*</span></label>
+              <label className="form-label" style={{ color: "#f8fafc" }}>Role Name <span className="required">*</span></label>
               <input
                 name="name" value={form.name} onChange={handleChange}
                 className={`form-input ${errors.name ? "error" : ""}`}
                 disabled={disabled}
+                style={{ color: "#f8fafc", backgroundColor: "#334155" }}
               />
-              {errors.name && <div className="form-error">{errors.name}</div>}
+              {errors.name && <div className="form-error" style={{ color: "#fca5a5" }}>{errors.name}</div>}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Description</label>
+              <label className="form-label" style={{ color: "#f8fafc" }}>Description</label>
               <textarea
                 name="description" value={form.description} onChange={handleChange}
                 className="form-textarea" rows={3} disabled={disabled}
+                style={{ color: "#f8fafc", backgroundColor: "#334155" }}
               />
             </div>
 
@@ -162,8 +164,8 @@ export default function EditRoleModal({ role, onClose, onUpdated }) {
                     {group.perms.map((p) => (
                       <div className="perm-item" key={p.key} style={{ opacity: disabled ? 0.6 : 1 }}>
                         <div className="perm-info">
-                          <div className="perm-name">{p.name}</div>
-                          <div className="perm-desc">{p.desc}</div>
+                          <div className="perm-name" style={{ color: "#f8fafc" }}>{p.name}</div>
+                          <div className="perm-desc" style={{ color: "#94a3b8" }}>{p.desc}</div>
                         </div>
                         <label className="toggle">
                           <input

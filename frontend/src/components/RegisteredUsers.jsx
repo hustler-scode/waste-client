@@ -1,3 +1,4 @@
+import toast from "../utils/toast";
 // src/components/RegisteredUsers.jsx
 import { useEffect, useState } from "react";
 import { getAllUsers, deleteUser } from "../api/user";
@@ -27,10 +28,10 @@ export default function RegisteredUsers() {
     if (window.confirm("Are you sure you want to deactivate this user?")) {
       try {
         await deleteUser(id);
-        alert("User deactivated successfully.");
+        toast.success("User deactivated successfully.");
         fetchUsers();
       } catch (err) {
-        alert(err.response?.data?.message || "Failed to deactivate user.");
+        toast.error(err.response?.data?.message || "Failed to deactivate user.");
       }
     }
   };

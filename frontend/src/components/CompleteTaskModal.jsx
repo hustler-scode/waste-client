@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { completeTask } from "../api/task";
+import toast from "../utils/toast";
 
 export default function CompleteTaskModal({ taskId, onClose, onSuccess }) {
   const [form, setForm] = useState({
@@ -18,10 +19,10 @@ export default function CompleteTaskModal({ taskId, onClose, onSuccess }) {
         fuelUsedLiters: parseFloat(form.fuelUsedLiters),
         photoUrl: form.photoUrl || null
       });
-      alert("Task completed successfully!");
+      toast.success("Task completed successfully!");
       onSuccess();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to complete task.");
+      toast.error(err.response?.data?.message || "Failed to complete task.");
     } finally {
       setLoading(false);
     }

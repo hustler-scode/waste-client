@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getTrucks, createTruck, deleteTruck, updateTruck } from "../api/truck";
+import toast from "../utils/toast";
 
 export default function TruckList() {
   const [trucks, setTrucks] = useState([]);
@@ -67,12 +68,12 @@ export default function TruckList() {
         lastServiceDate: form.lastServiceDate ? new Date(form.lastServiceDate).toISOString() : null,
         nextMaintenance: form.nextMaintenance ? new Date(form.nextMaintenance).toISOString() : null
       });
-      alert("Truck created successfully!");
+      toast.success("Truck created successfully!");
       setShowModal(false);
       setForm({ plateNumber: "", model: "", capacityKg: "", lastServiceDate: "", nextMaintenance: "" });
       fetchTrucks();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to create truck.");
+      toast.error(err.response?.data?.message || "Failed to create truck.");
     }
   };
 
@@ -80,10 +81,10 @@ export default function TruckList() {
     if (window.confirm("Are you sure you want to delete this truck?")) {
       try {
         await deleteTruck(id);
-        alert("Truck deleted.");
+        toast.success("Truck deleted.");
         fetchTrucks();
       } catch (err) {
-        alert(err.response?.data?.message || "Failed to delete truck.");
+        toast.error(err.response?.data?.message || "Failed to delete truck.");
       }
     }
   };
@@ -114,11 +115,11 @@ export default function TruckList() {
         lastServiceDate: updateForm.lastServiceDate ? new Date(updateForm.lastServiceDate).toISOString() : null,
         nextMaintenance: updateForm.nextMaintenance ? new Date(updateForm.nextMaintenance).toISOString() : null
       });
-      alert("Truck updated successfully!");
+      toast.success("Truck updated successfully!");
       setShowUpdateModal(false);
       fetchTrucks();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to update truck.");
+      toast.error(err.response?.data?.message || "Failed to update truck.");
     }
   };
 
